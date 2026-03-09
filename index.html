@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GSD — Get Shit Done</title>
+  <style>
+    :root {
+      --cyan:    #00d4ff;
+      --blue:    #7aa2f7;
+      --green:   #9ece6a;
+      --yellow:  #e0af68;
+      --red:     #f7768e;
+      --purple:  #bb9af7;
+      --bg:      #07080f;
+      --surface: #0d0f1a;
+      --border:  #1a1f3a;
+      --text:    #c0caf5;
+      --dim:     #565f89;
+      --glow-c:  rgba(0, 212, 255, 0.18);
+      --glow-b:  rgba(122, 162, 247, 0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', Consolas, monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Animated grid background ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Scanline overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.06) 2px,
+        rgba(0,0,0,0.06) 4px
+      );
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* ── Layout ── */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 72px 0 56px;
+      perspective: 800px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,212,255,0.08);
+      border: 1px solid rgba(0,212,255,0.3);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 11px;
+      color: var(--cyan);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+      animation: pulse-border 3s ease-in-out infinite;
+    }
+
+    .hero-badge .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 6px var(--cyan);
+      animation: blink 1.2s step-end infinite;
+    }
+
+    .logo-block {
+      transform: rotateX(8deg);
+      transform-style: preserve-3d;
+      margin-bottom: 32px;
+    }
+
+    .logo-ascii {
+      font-size: clamp(9px, 1.4vw, 15px);
+      line-height: 1.25;
+      color: var(--cyan);
+      text-shadow:
+        0 0 8px rgba(0,212,255,0.9),
+        0 0 24px rgba(0,212,255,0.5),
+        0 0 60px rgba(0,212,255,0.25);
+      white-space: pre;
+      letter-spacing: 0;
+    }
+
+    .hero-tagline {
+      font-size: clamp(13px, 1.8vw, 17px);
+      color: var(--dim);
+      max-width: 620px;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    .hero-tagline strong {
+      color: var(--text);
+    }
+
+    .hero-sub {
+      font-size: 12px;
+      color: var(--dim);
+      margin-bottom: 40px;
+    }
+
+    /* Install command */
+    .install-cmd {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 24px;
+      font-size: 15px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.25s;
+      transform: perspective(600px) rotateX(2deg);
+      box-shadow:
+        0 4px 24px rgba(0,0,0,0.5),
+        0 1px 0 rgba(255,255,255,0.04) inset,
+        0 0 0 1px rgba(0,212,255,0.1);
+      margin-bottom: 48px;
+    }
+
+    .install-cmd:hover {
+      border-color: rgba(0,212,255,0.4);
+      box-shadow:
+        0 8px 40px rgba(0,212,255,0.15),
+        0 1px 0 rgba(255,255,255,0.06) inset,
+        0 0 0 1px rgba(0,212,255,0.25);
+      transform: perspective(600px) rotateX(0deg) translateY(-2px);
+    }
+
+    .install-cmd .prompt { color: var(--blue); }
+    .install-cmd .cmd    { color: var(--cyan); }
+
+    .copy-btn {
+      background: rgba(0,212,255,0.1);
+      border: 1px solid rgba(0,212,255,0.2);
+      border-radius: 6px;
+      color: var(--cyan);
+      font-family: inherit;
+      font-size: 11px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .copy-btn:hover {
+      background: rgba(0,212,255,0.2);
+    }
+
+    /* Badges row */
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .badge:hover { transform: translateY(-2px); filter: brightness(1.2); }
+    .badge-npm    { background: rgba(203,56,55,0.12); border-color: rgba(203,56,55,0.3); color: #ff6b6b; }
+    .badge-gh     { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); color: var(--text); }
+    .badge-dc     { background: rgba(88,101,242,0.12); border-color: rgba(88,101,242,0.3); color: #7b8dff; }
+    .badge-tw     { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); color: var(--dim); }
+
+    /* ── Dashboard grid ── */
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 20px;
+      padding-left: 2px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--border), transparent);
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    /* ── Card base ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      box-shadow:
+        0 2px 12px rgba(0,0,0,0.4),
+        0 1px 0 rgba(255,255,255,0.03) inset;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,212,255,0.3), transparent);
+    }
+
+    .card:hover {
+      transform: translateY(-4px) rotateX(1deg);
+      box-shadow:
+        0 12px 40px rgba(0,0,0,0.5),
+        0 0 0 1px rgba(0,212,255,0.15),
+        0 1px 0 rgba(255,255,255,0.05) inset;
+      border-color: rgba(0,212,255,0.2);
+    }
+
+    /* Grid spans */
+    .col-3  { grid-column: span 3; }
+    .col-4  { grid-column: span 4; }
+    .col-6  { grid-column: span 6; }
+    .col-8  { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+
+    /* ── Stat cards ── */
+    .stat-card .stat-label {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 12px;
+    }
+    .stat-card .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .stat-card .stat-delta {
+      font-size: 11px;
+      color: var(--green);
+    }
+    .stat-card .stat-bar {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+    }
+
+    .cyan-stat  .stat-value { color: var(--cyan);   text-shadow: 0 0 20px rgba(0,212,255,0.6); }
+    .green-stat .stat-value { color: var(--green);  text-shadow: 0 0 20px rgba(158,206,106,0.5); }
+    .blue-stat  .stat-value { color: var(--blue);   text-shadow: 0 0 20px rgba(122,162,247,0.5); }
+    .purple-stat .stat-value { color: var(--purple); text-shadow: 0 0 20px rgba(187,154,247,0.5); }
+
+    .cyan-stat  .stat-bar { background: linear-gradient(90deg, transparent, var(--cyan)); }
+    .green-stat .stat-bar { background: linear-gradient(90deg, transparent, var(--green)); }
+    .blue-stat  .stat-bar { background: linear-gradient(90deg, transparent, var(--blue)); }
+    .purple-stat .stat-bar { background: linear-gradient(90deg, transparent, var(--purple)); }
+
+    /* ── Workflow card ── */
+    .workflow-card .card-title {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 20px;
+    }
+
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .flow-step {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .flow-step:hover {
+      background: rgba(0,212,255,0.04);
+      border-color: rgba(0,212,255,0.2);
+    }
+
+    .step-num {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .step-info { flex: 1; }
+    .step-cmd  { font-size: 12px; color: var(--cyan); }
+    .step-desc { font-size: 11px; color: var(--dim); margin-top: 2px; }
+
+    .step-connector {
+      width: 2px; height: 8px;
+      background: linear-gradient(var(--border), transparent);
+      margin-left: 25px;
+    }
+
+    /* ── Commands card ── */
+    .commands-card .card-title {
+      font-size: 11px; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--dim);
+      margin-bottom: 16px;
+    }
+
+    .cmd-group { margin-bottom: 16px; }
+    .cmd-group-label {
+      font-size: 9px; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--purple);
+      margin-bottom: 8px;
+    }
+
+    .cmd-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      gap: 12px;
+    }
+    .cmd-row:last-child { border-bottom: none; }
+
+    .cmd-name {
+      font-size: 11px;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+    .cmd-desc {
+      font-size: 10px;
+      color: var(--dim);
+      text-align: right;
+    }
+
+    /* ── Terminal demo card ── */
+    .terminal-card {
+      background: #0d0f1a;
+    }
+
+    .term-titlebar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .term-btn {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+    }
+    .term-btn.red    { background: var(--red);    box-shadow: 0 0 6px rgba(247,118,142,0.4); }
+    .term-btn.yellow { background: var(--yellow); box-shadow: 0 0 6px rgba(224,175,104,0.4); }
+    .term-btn.green  { background: var(--green);  box-shadow: 0 0 6px rgba(158,206,106,0.4); }
+
+    .term-label {
+      flex: 1;
+      text-align: center;
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: 1px;
+    }
+
+    .term-body {
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .t-prompt { color: var(--blue); }
+    .t-cmd    { color: var(--text); }
+    .t-cyan   { color: var(--cyan); }
+    .t-green  { color: var(--green); }
+    .t-dim    { color: var(--dim); }
+    .t-yellow { color: var(--yellow); }
+    .t-purple { color: var(--purple); }
+
+    .cursor {
+      display: inline-block;
+      width: 8px; height: 14px;
+      background: var(--cyan);
+      vertical-align: middle;
+      animation: blink 1s step-end infinite;
+      box-shadow: 0 0 6px var(--cyan);
+    }
+
+    /* ── Feature cards ── */
+    .feature-card .feat-icon {
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+    .feature-card .feat-title {
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .feature-card .feat-desc {
+      font-size: 11px;
+      color: var(--dim);
+      line-height: 1.6;
+    }
+
+    /* ── Wave diagram ── */
+    .wave-diagram {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .wave-col-label {
+      font-size: 9px; letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--dim);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .wave-box {
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 10px;
+      text-align: center;
+      border: 1px solid;
+    }
+
+    .wave-1 .wave-box { background: rgba(0,212,255,0.07); border-color: rgba(0,212,255,0.25); color: var(--cyan); }
+    .wave-2 .wave-box { background: rgba(122,162,247,0.07); border-color: rgba(122,162,247,0.25); color: var(--blue); }
+    .wave-3 .wave-box { background: rgba(158,206,106,0.07); border-color: rgba(158,206,106,0.25); color: var(--green); }
+
+    .wave-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--border);
+      font-size: 16px;
+      padding-top: 20px;
+    }
+
+    /* ── Profile table ── */
+    .profile-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .profile-table th {
+      text-align: left;
+      padding: 6px 8px;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--dim);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .profile-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      vertical-align: middle;
+    }
+
+    .profile-table tr:last-child td { border-bottom: none; }
+    .profile-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 100px;
+      font-size: 10px;
+    }
+
+    .pill-opus   { background: rgba(187,154,247,0.15); color: var(--purple); border: 1px solid rgba(187,154,247,0.25); }
+    .pill-sonnet { background: rgba(0,212,255,0.1);    color: var(--cyan);   border: 1px solid rgba(0,212,255,0.2); }
+    .pill-haiku  { background: rgba(158,206,106,0.1);  color: var(--green);  border: 1px solid rgba(158,206,106,0.2); }
+    .pill-def    { background: rgba(224,175,104,0.12); color: var(--yellow); border: 1px solid rgba(224,175,104,0.25); font-size: 8px; letter-spacing: 1px; text-transform: uppercase; }
+
+    /* ── Quotes ── */
+    .quotes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .quote-item {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 11px;
+      color: var(--dim);
+      line-height: 1.6;
+      font-style: italic;
+      position: relative;
+      transition: all 0.2s;
+    }
+
+    .quote-item:hover {
+      border-color: rgba(0,212,255,0.15);
+      color: var(--text);
+    }
+
+    .quote-item::before {
+      content: '"';
+      position: absolute;
+      top: -6px; left: 10px;
+      font-size: 32px;
+      color: var(--cyan);
+      opacity: 0.3;
+      font-style: normal;
+    }
+
+    /* ── Trust bar ── */
+    .trust-bar {
+      text-align: center;
+      padding: 24px;
+    }
+
+    .trust-label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 16px;
+    }
+
+    .trust-companies {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .trust-co {
+      font-size: 12px;
+      color: var(--dim);
+      opacity: 0.6;
+      letter-spacing: 1px;
+      transition: opacity 0.2s;
+    }
+    .trust-co:hover { opacity: 1; color: var(--text); }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      padding: 40px 0 0;
+      border-top: 1px solid var(--border);
+      margin-top: 48px;
+    }
+
+    .footer-text {
+      font-size: 12px;
+      color: var(--dim);
+      margin-bottom: 8px;
+    }
+
+    .footer-highlight {
+      font-size: 13px;
+      color: var(--cyan);
+      text-shadow: 0 0 10px rgba(0,212,255,0.4);
+    }
+
+    /* ── Animations ── */
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    @keyframes pulse-border {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0,212,255,0.1); }
+      50%       { box-shadow: 0 0 0 4px rgba(0,212,255,0.05); }
+    }
+
+    @keyframes glow-pulse {
+      0%, 100% { text-shadow: 0 0 8px rgba(0,212,255,0.9), 0 0 24px rgba(0,212,255,0.5), 0 0 60px rgba(0,212,255,0.25); }
+      50%       { text-shadow: 0 0 12px rgba(0,212,255,1), 0 0 36px rgba(0,212,255,0.7), 0 0 80px rgba(0,212,255,0.4); }
+    }
+
+    .logo-ascii { animation: glow-pulse 3s ease-in-out infinite; }
+
+    /* Ambient glow blobs */
+    .glow-blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.12;
+    }
+    .glow-blob-1 { width: 500px; height: 500px; background: var(--cyan);   top: -150px; left: -100px; }
+    .glow-blob-2 { width: 400px; height: 400px; background: var(--purple); top: 40%;    right: -120px; }
+    .glow-blob-3 { width: 300px; height: 300px; background: var(--blue);   bottom: 10%; left: 30%; }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .col-3, .col-4 { grid-column: span 6; }
+      .col-6, .col-8 { grid-column: span 12; }
+      .col-12 { grid-column: span 12; }
+      .quotes-grid { grid-template-columns: 1fr; }
+      .wave-diagram { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .col-3, .col-4, .col-6 { grid-column: span 12; }
+      .logo-ascii { font-size: 7px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Ambient glow -->
+<div class="glow-blob glow-blob-1"></div>
+<div class="glow-blob glow-blob-2"></div>
+<div class="glow-blob glow-blob-3"></div>
+
+<div class="wrapper">
+
+  <!-- ══════════════════════════════════ HERO ══════════════════════════════════ -->
+  <section class="hero">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Live · v1.22.4 · MIT License
+    </div>
+
+    <div class="logo-block">
+      <pre class="logo-ascii">   ██████╗ ███████╗██████╗
+  ██╔════╝ ██╔════╝██╔══██╗
+  ██║  ███╗███████╗██║  ██║
+  ██║   ██║╚════██║██║  ██║
+  ╚██████╔╝███████║██████╔╝
+   ╚═════╝ ╚══════╝╚═════╝</pre>
+    </div>
+
+    <p class="hero-tagline">
+      A <strong>light-weight and powerful</strong> meta-prompting, context engineering<br/>
+      and spec-driven development system for <strong>Claude Code, OpenCode, Gemini CLI, and Codex.</strong>
+    </p>
+    <p class="hero-sub">Solves context rot — the quality degradation that happens as AI fills its context window.</p>
+
+    <div class="install-cmd" onclick="copyInstall(this)" title="Click to copy">
+      <span class="prompt">~</span>
+      <span style="color:var(--dim)">$</span>
+      <span class="cmd">npx get-shit-done-cc@latest</span>
+      <button class="copy-btn" id="copy-label">copy</button>
+    </div>
+
+    <div class="badges">
+      <a class="badge badge-npm" href="https://www.npmjs.com/package/get-shit-done-cc" target="_blank">npm · get-shit-done-cc</a>
+      <a class="badge badge-gh"  href="https://github.com/glittercowboy/get-shit-done"  target="_blank">★ GitHub</a>
+      <a class="badge badge-dc"  href="https://discord.gg/gsd" target="_blank">Discord</a>
+      <a class="badge badge-tw"  href="https://x.com/gsd_foundation" target="_blank">X · @gsd_foundation</a>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════ STATS ══════════════════════════════════ -->
+  <p class="section-label">System Status</p>
+  <div class="dashboard" style="margin-bottom:16px">
+
+    <div class="card stat-card cyan-stat col-3">
+      <div class="stat-label">npm installs / mo</div>
+      <div class="stat-value">↑ High</div>
+      <div class="stat-delta">▲ growing fast</div>
+      <div class="stat-bar"></div>
+    </div>
+
+    <div class="card stat-card green-stat col-3">
+      <div class="stat-label">GitHub Stars</div>
+      <div class="stat-value">★★★★★</div>
+      <div class="stat-delta">Community loved</div>
+      <div class="stat-bar"></div>
+    </div>
+
+    <div class="card stat-card blue-stat col-3">
+      <div class="stat-label">Current Version</div>
+      <div class="stat-value">1.22.4</div>
+      <div class="stat-delta">Stable · MIT</div>
+      <div class="stat-bar"></div>
+    </div>
+
+    <div class="card stat-card purple-stat col-3">
+      <div class="stat-label">Platforms</div>
+      <div class="stat-value">4</div>
+      <div class="stat-delta">Claude · Gemini · Codex · OC</div>
+      <div class="stat-bar"></div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════ MAIN DASHBOARD ══════════════════════════════════ -->
+  <p class="section-label">Control Center</p>
+  <div class="dashboard">
+
+    <!-- Terminal demo -->
+    <div class="card terminal-card col-8">
+      <div class="term-titlebar">
+        <div class="term-btn red"></div>
+        <div class="term-btn yellow"></div>
+        <div class="term-btn green"></div>
+        <div class="term-label">Terminal — get-shit-done</div>
+      </div>
+      <div class="term-body">
+        <div><span class="t-prompt">~</span> <span class="t-dim">$</span> <span class="t-cmd">npx get-shit-done-cc@latest</span></div>
+        <div>&nbsp;</div>
+        <div><span class="t-cyan">   ██████╗ ███████╗██████╗</span></div>
+        <div><span class="t-cyan">  ██╔════╝ ██╔════╝██╔══██╗</span></div>
+        <div><span class="t-cyan">  ██║  ███╗███████╗██║  ██║</span></div>
+        <div><span class="t-cyan">  ╚██████╔╝███████║██████╔╝</span></div>
+        <div>&nbsp;</div>
+        <div><span class="t-yellow">?</span> <span class="t-cmd">Choose runtime</span></div>
+        <div><span class="t-green">❯</span> <span class="t-cyan">Claude Code</span>  <span class="t-dim">OpenCode  Gemini CLI  Codex  All</span></div>
+        <div>&nbsp;</div>
+        <div><span class="t-yellow">?</span> <span class="t-cmd">Install location</span></div>
+        <div><span class="t-green">❯</span> <span class="t-cyan">Global</span>  <span class="t-dim">Local (current project only)</span></div>
+        <div>&nbsp;</div>
+        <div><span class="t-green">✔</span> <span class="t-cmd">Installing GSD commands…</span></div>
+        <div><span class="t-green">✔</span> <span class="t-cmd">Installing GSD agents…</span></div>
+        <div><span class="t-green">✔</span> <span class="t-cmd">Installing GSD hooks…</span></div>
+        <div>&nbsp;</div>
+        <div><span class="t-purple">●</span> <span class="t-cmd">GSD installed. Run <span class="t-cyan">/gsd:help</span> to get started.</span></div>
+        <div>&nbsp;</div>
+        <div><span class="t-prompt">~</span> <span class="t-dim">$</span> <span class="t-cmd">/gsd:new-project</span> <span class="cursor"></span></div>
+      </div>
+    </div>
+
+    <!-- Workflow steps -->
+    <div class="card workflow-card col-4">
+      <div class="card-title">Core Workflow</div>
+      <div class="flow-steps">
+
+        <div class="flow-step">
+          <div class="step-num" style="background:rgba(0,212,255,0.12);color:var(--cyan)">1</div>
+          <div class="step-info">
+            <div class="step-cmd">/gsd:new-project</div>
+            <div class="step-desc">Questions → Research → Requirements → Roadmap</div>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="flow-step">
+          <div class="step-num" style="background:rgba(122,162,247,0.12);color:var(--blue)">2</div>
+          <div class="step-info">
+            <div class="step-cmd">/gsd:discuss-phase N</div>
+            <div class="step-desc">Capture your vision before planning</div>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="flow-step">
+          <div class="step-num" style="background:rgba(187,154,247,0.12);color:var(--purple)">3</div>
+          <div class="step-info">
+            <div class="step-cmd">/gsd:plan-phase N</div>
+            <div class="step-desc">Research + atomic plan + verification</div>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="flow-step">
+          <div class="step-num" style="background:rgba(158,206,106,0.12);color:var(--green)">4</div>
+          <div class="step-info">
+            <div class="step-cmd">/gsd:execute-phase N</div>
+            <div class="step-desc">Parallel waves · fresh 200k context per plan</div>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="flow-step">
+          <div class="step-num" style="background:rgba(224,175,104,0.12);color:var(--yellow)">5</div>
+          <div class="step-info">
+            <div class="step-cmd">/gsd:verify-work N</div>
+            <div class="step-desc">Human UAT · auto-diagnose failures</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Commands reference -->
+    <div class="card commands-card col-4">
+      <div class="card-title">Commands</div>
+
+      <div class="cmd-group">
+        <div class="cmd-group-label">Core</div>
+        <div class="cmd-row"><span class="cmd-name">/gsd:new-project</span>     <span class="cmd-desc">Full init</span></div>
+        <div class="cmd-row"><span class="cmd-name">/gsd:discuss-phase</span>   <span class="cmd-desc">Shape phase</span></div>
+        <div class="cmd-row"><span class="cmd-name">/gsd:plan-phase</span>       <span class="cmd-desc">Research + plan</span></div>
+        <div class="cmd-row"><span class="cmd-name">/gsd:execute-phase</span>    <span class="cmd-desc">Parallel build</span></div>
+        <div class="cmd-row"><span class="cmd-name">/gsd:verify-work</span>      <span class="cmd-desc">UAT</span></div>
+        <div class="cmd-row"><span class="cmd-name">/gsd:complete-milestone</span><span class="cmd-desc">Archive + tag</span></div>
+      </div>
+
+      <div class="cmd-group">
+        <div class="cmd-group-label">Navigation</div>
+        <div class="cmd-row"><span class="cmd-name">/gsd:progress</span>         <span class="cmd-desc">Where am I?</span></div>
+        <div class="cmd-row"><span class="cmd-name">/gsd:help</span>             <span class="cmd-desc">All commands</span></div>
+        <div class="cmd-row"><span class="cmd-name">/gsd:quick</span>            <span class="cmd-desc">Ad-hoc task</span></div>
+        <div class="cmd-row"><span class="cmd-name">/gsd:debug</span>            <span class="cmd-desc">Diagnose</span></div>
+      </div>
+
+      <div class="cmd-group">
+        <div class="cmd-group-label">Session</div>
+        <div class="cmd-row"><span class="cmd-name">/gsd:pause-work</span>       <span class="cmd-desc">Handoff</span></div>
+        <div class="cmd-row"><span class="cmd-name">/gsd:resume-work</span>      <span class="cmd-desc">Restore</span></div>
+        <div class="cmd-row"><span class="cmd-name">/gsd:settings</span>         <span class="cmd-desc">Configure</span></div>
+      </div>
+    </div>
+
+    <!-- Model profiles -->
+    <div class="card col-4">
+      <div class="card-title" style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:16px">Model Profiles</div>
+      <table class="profile-table">
+        <thead>
+          <tr>
+            <th>Profile</th>
+            <th>Planning</th>
+            <th>Execution</th>
+            <th>Verify</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:var(--purple);font-size:11px">quality</td>
+            <td><span class="pill pill-opus">Opus</span></td>
+            <td><span class="pill pill-opus">Opus</span></td>
+            <td><span class="pill pill-sonnet">Sonnet</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--cyan);font-size:11px">balanced <span class="pill pill-def" style="margin-left:4px">default</span></td>
+            <td><span class="pill pill-opus">Opus</span></td>
+            <td><span class="pill pill-sonnet">Sonnet</span></td>
+            <td><span class="pill pill-sonnet">Sonnet</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--green);font-size:11px">budget</td>
+            <td><span class="pill pill-sonnet">Sonnet</span></td>
+            <td><span class="pill pill-sonnet">Sonnet</span></td>
+            <td><span class="pill pill-haiku">Haiku</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
+        <div class="card-title" style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:12px">Switch Profile</div>
+        <div style="background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:11px">
+          <span class="t-prompt">~</span> <span style="color:var(--dim)">$</span>
+          <span style="color:var(--cyan)">&nbsp;/gsd:set-profile budget</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wave execution diagram -->
+    <div class="card col-4">
+      <div class="card-title" style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:16px">Wave Execution</div>
+      <p style="font-size:11px;color:var(--dim);margin-bottom:16px;line-height:1.6">
+        Independent plans run <strong style="color:var(--text)">in parallel</strong>. Dependent plans wait for prior waves. Fresh 200k context per executor.
+      </p>
+
+      <div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:6px;align-items:start">
+        <div class="wave-1">
+          <div class="wave-col-label" style="color:var(--cyan)">Wave 1</div>
+          <div class="wave-box" style="margin-bottom:6px">Plan 01<br/><span style="opacity:0.6;font-size:9px">User Model</span></div>
+          <div class="wave-box">Plan 02<br/><span style="opacity:0.6;font-size:9px">Product Model</span></div>
+        </div>
+
+        <div class="wave-arrow">→</div>
+
+        <div class="wave-2">
+          <div class="wave-col-label" style="color:var(--blue)">Wave 2</div>
+          <div class="wave-box" style="margin-bottom:6px">Plan 03<br/><span style="opacity:0.6;font-size:9px">Orders API</span></div>
+          <div class="wave-box">Plan 04<br/><span style="opacity:0.6;font-size:9px">Cart API</span></div>
+        </div>
+
+        <div class="wave-arrow">→</div>
+
+        <div class="wave-3">
+          <div class="wave-col-label" style="color:var(--green)">Wave 3</div>
+          <div class="wave-box">Plan 05<br/><span style="opacity:0.6;font-size:9px">Checkout UI</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Context files -->
+    <div class="card col-4">
+      <div class="card-title" style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:16px">Context Files</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:rgba(0,212,255,0.04);border:1px solid rgba(0,212,255,0.15);border-radius:6px;">
+          <span style="font-size:11px;color:var(--cyan)">PROJECT.md</span>
+          <span style="font-size:10px;color:var(--dim)">Always loaded</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:rgba(187,154,247,0.04);border:1px solid rgba(187,154,247,0.15);border-radius:6px;">
+          <span style="font-size:11px;color:var(--purple)">REQUIREMENTS.md</span>
+          <span style="font-size:10px;color:var(--dim)">v1/v2 scope</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:rgba(122,162,247,0.04);border:1px solid rgba(122,162,247,0.15);border-radius:6px;">
+          <span style="font-size:11px;color:var(--blue)">ROADMAP.md</span>
+          <span style="font-size:10px;color:var(--dim)">Where you're going</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:rgba(158,206,106,0.04);border:1px solid rgba(158,206,106,0.15);border-radius:6px;">
+          <span style="font-size:11px;color:var(--green)">STATE.md</span>
+          <span style="font-size:10px;color:var(--dim)">Cross-session memory</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:rgba(224,175,104,0.04);border:1px solid rgba(224,175,104,0.15);border-radius:6px;">
+          <span style="font-size:11px;color:var(--yellow)">N-PLAN.md</span>
+          <span style="font-size:10px;color:var(--dim)">Atomic XML task</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:rgba(247,118,142,0.04);border:1px solid rgba(247,118,142,0.15);border-radius:6px;">
+          <span style="font-size:11px;color:var(--red)">N-SUMMARY.md</span>
+          <span style="font-size:10px;color:var(--dim)">Committed history</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════ FEATURES ══════════════════════════════════ -->
+  <p class="section-label" style="margin-top:32px">Why It Works</p>
+  <div class="dashboard">
+
+    <div class="card feature-card col-3">
+      <div class="feat-icon">⚙️</div>
+      <div class="feat-title">Context Engineering</div>
+      <div class="feat-desc">GSD structures everything Claude needs — vision, requirements, research, state — so it never starts blind or forgets what was decided.</div>
+    </div>
+
+    <div class="card feature-card col-3">
+      <div class="feat-icon">🧬</div>
+      <div class="feat-title">XML Prompt Format</div>
+      <div class="feat-desc">Every plan is structured XML with precise action instructions and built-in verification steps optimized for Claude's architecture.</div>
+    </div>
+
+    <div class="card feature-card col-3">
+      <div class="feat-icon">⚡</div>
+      <div class="feat-title">Multi-Agent Orchestration</div>
+      <div class="feat-desc">A thin orchestrator spawns specialized subagents — researchers, planners, executors, verifiers — each with a fresh 200k context window.</div>
+    </div>
+
+    <div class="card feature-card col-3">
+      <div class="feat-icon">🔬</div>
+      <div class="feat-title">Atomic Git Commits</div>
+      <div class="feat-desc">Every task gets its own immediate commit. Clean git history, bisectable, each task independently revertable. Perfect observability.</div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════ QUOTES ══════════════════════════════════ -->
+  <p class="section-label" style="margin-top:32px">What Users Say</p>
+  <div class="card col-12" style="grid-column:span 12;">
+    <div class="quotes-grid">
+      <div class="quote-item">If you know clearly what you want, this WILL build it for you. No bs.</div>
+      <div class="quote-item">I've done SpecKit, OpenSpec and Taskmaster — this has produced the best results for me.</div>
+      <div class="quote-item">By far the most powerful addition to my Claude Code. Nothing over-engineered. Literally just gets shit done.</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════ TRUST ══════════════════════════════════ -->
+  <div class="card" style="margin-top:16px;grid-column:span 12">
+    <div class="trust-bar">
+      <div class="trust-label">Trusted by engineers at</div>
+      <div class="trust-companies">
+        <span class="trust-co">Amazon</span>
+        <span class="trust-co">Google</span>
+        <span class="trust-co">Shopify</span>
+        <span class="trust-co">Webflow</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════ FOOTER ══════════════════════════════════ -->
+  <footer class="footer">
+    <div class="footer-text">Built by <strong style="color:var(--text)">TÂCHES</strong> · MIT License · Mac, Windows, Linux</div>
+    <div class="footer-highlight">Claude Code is powerful. GSD makes it reliable.</div>
+  </footer>
+
+</div>
+
+<script>
+  function copyInstall(el) {
+    navigator.clipboard.writeText('npx get-shit-done-cc@latest').then(() => {
+      const btn = document.getElementById('copy-label');
+      btn.textContent = 'copied!';
+      btn.style.color = 'var(--green)';
+      btn.style.borderColor = 'rgba(158,206,106,0.4)';
+      setTimeout(() => {
+        btn.textContent = 'copy';
+        btn.style.color = '';
+        btn.style.borderColor = '';
+      }, 2000);
+    });
+  }
+
+  // Subtle 3D tilt on cards
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width  - 0.5;
+      const y = (e.clientY - r.top)  / r.height - 0.5;
+      card.style.transform = `
+        translateY(-4px)
+        rotateX(${-y * 4}deg)
+        rotateY(${x * 4}deg)
+      `;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
+  });
+</script>
+
+</body>
+</html>
